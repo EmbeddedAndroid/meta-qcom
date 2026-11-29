@@ -58,9 +58,9 @@ SRC_URI:append:eliza-evk-emmc-open-fw = " \
     file://0024-board-qualcomm-report-the-EVK-as-unlocked-to-fastboo.patch \
 "
 
-# u-boot.inc writes UBOOT_LOCALVERSION into .scmversion only when there is
-# none, so a build directory left by an interrupted build would keep the
-# previous version string.
+# u-boot.inc writes .scmversion only when none exists, and U-Boot reads the
+# copy in ${S}, which do_configure[cleandirs] leaves alone: a work directory
+# left by an interrupted build would keep the previous UBOOT_LOCALVERSION.
 do_compile:prepend() {
     rm -f ${B}/.scmversion ${S}/.scmversion
 }
