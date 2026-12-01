@@ -43,6 +43,8 @@ SRC_URI += " \
     file://0021-power-regulator-qcom-rpmh-add-PMR735D.patch \
     file://0022-configs-qcom-enable-the-QMP-USB3-DP-combo-PHY.patch \
     file://0023-mach-snapdragon-set-the-platform-variable-from-the-S.patch \
+    file://0025-mmc-msm_sdhci-do-not-offer-HS400-at-100-MHz-and-belo.patch \
+    file://0026-mmc-msm_sdhci-use-the-feedback-clock-at-100-MHz-and-.patch \
     file://disable-eficapsule-tool.cfg \
     file://efi-rt-volatile-store.cfg \
     ${@bb.utils.contains('MACHINE_FEATURES', 'optee', 'file://tfa-optee.cfg', '', d)} \

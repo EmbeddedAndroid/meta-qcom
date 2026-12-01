@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tyler Baker <tyler.baker@oss.qualcomm.com>
+Date: Tue, 1 Dec 2026 01:44:02 +0000
+Subject: [PATCH] mmc: msm_sdhci: use the feedback clock at 100 MHz and
+ below
+
+On the Eliza CQS EVK the SDCC1 core clock tops out at 100 MHz in
+U-Boot, so f_max is 100 MHz and HS400 and HS200 are tried with the card
+clocked at 100 MHz. Both fail and the eMMC is left at HS52:
+
+  mmc@f44000: DLL failed to LOCK (DLL_STATUS=0x00000000)
+  mmc@f44000: Failed to init DLL
+  Select HS400 failed -110
+
+At 100 MHz and below the controller has to sample with its feedback
+clock instead of the DLL. The Linux driver skips tuning there and
+clears the HOST_CONTROL2 UHS mode select for HS200 and HS400, since only
+a mode below SDR50 makes the core provide the feedback clock. This
+driver resets the DLL in that case but still tunes, which runs the
+CM_DLL init that cannot lock, and keeps SDR104 selected, so with tuning
+skipped every transfer times out.
+
+Do both as Linux does: only tune above 100 MHz, and clear the UHS mode
+select for HS200 and HS400 at 100 MHz and below.
+
+Fixes: ba40d3f34026 ("mmc: msm_sdhci: add HS200/HS400 support")
+Signed-off-by: Tyler Baker <tyler.baker@oss.qualcomm.com>
+Upstream-Status: Pending
+---
+ drivers/mmc/msm_sdhci.c | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/mmc/msm_sdhci.c b/drivers/mmc/msm_sdhci.c
+index 889fa8ee..83d5e525 100644
+--- a/drivers/mmc/msm_sdhci.c
++++ b/drivers/mmc/msm_sdhci.c
+@@ -618,7 +618,8 @@ static bool sdhci_msm_is_tuning_needed(struct sdhci_host *host)
+ {
+ 	struct mmc *mmc = host->mmc;
+ 
+-	return mmc->selected_mode == MMC_HS_200;
++	return mmc->selected_mode == MMC_HS_200 &&
++	       mmc->clock > CORE_FREQ_100MHZ;
+ }
+ 
+ static int sdhci_msm_execute_tuning(struct mmc *mmc, u8 opcode)
+@@ -845,6 +846,12 @@ static void sdhci_msm_set_control_reg(struct sdhci_host *host)
+ 	if (mmc->clock && mmc->clock <= CORE_FREQ_100MHZ) {
+ 		if (mmc->selected_mode == MMC_HS_200 ||
+ 		    mmc->selected_mode == MMC_HS_400) {
++			u32 ctrl2 = sdhci_readw(host, SDHCI_HOST_CONTROL2);
++
++			/* Below SDR50 the core provides the feedback clock */
++			ctrl2 &= ~SDHCI_CTRL_UHS_MASK;
++			sdhci_writew(host, ctrl2, SDHCI_HOST_CONTROL2);
++
+ 			config = readl(host->ioaddr + var_info->core_dll_config);
+ 			config |= CORE_DLL_RST;
+ 			writel(config, host->ioaddr + var_info->core_dll_config);

@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tyler Baker <tyler.baker@oss.qualcomm.com>
+Date: Tue, 1 Dec 2026 02:40:09 +0000
+Subject: [PATCH] mmc: msm_sdhci: do not offer HS400 at 100 MHz and below
+
+HS400 needs the CM_DLL locked and the DDR/SDC4 DLL calibrated, and this
+driver only calibrates with the clock above 100 MHz, as Linux does. When
+the core clock cannot go above 100 MHz, as on the Eliza CQS EVK where
+the SDCC1 clock tops out at 100 MHz in U-Boot, HS400 is still tried.
+It fails, and once the card has been switched to HS400 timing the error
+path moves it to a 1-bit bus without leaving HS400, after which no mode
+works and reads return wrong data:
+
+  unable to select a mode: -5
+
+Drop HS400 and HS400ES from the host caps when the core clock is
+100 MHz or less.
+
+Fixes: ba40d3f34026 ("mmc: msm_sdhci: add HS200/HS400 support")
+Signed-off-by: Tyler Baker <tyler.baker@oss.qualcomm.com>
+Upstream-Status: Pending
+---
+ drivers/mmc/msm_sdhci.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/drivers/mmc/msm_sdhci.c b/drivers/mmc/msm_sdhci.c
+index d5f42354..889fa8ee 100644
+--- a/drivers/mmc/msm_sdhci.c
++++ b/drivers/mmc/msm_sdhci.c
+@@ -1033,6 +1033,10 @@ static int msm_sdc_probe(struct udevice *dev)
+ 	ret = sdhci_setup_cfg(&plat->cfg, host, 0, 0);
+ 	if (ret)
+ 		return ret;
++
++	/* HS400 needs the DLL calibrated, which only works above 100 MHz */
++	if (host->max_clk <= CORE_FREQ_100MHZ)
++		plat->cfg.host_caps &= ~(MMC_CAP(MMC_HS_400) | MMC_CAP(MMC_HS_400_ES));
+ 	host->mmc->priv = &prv->host;
+ 	upriv->mmc = host->mmc;
+ 
