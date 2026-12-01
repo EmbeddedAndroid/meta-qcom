@@ -45,6 +45,8 @@ SRC_URI += " \
     file://0023-mach-snapdragon-set-the-platform-variable-from-the-S.patch \
     file://0025-mmc-msm_sdhci-do-not-offer-HS400-at-100-MHz-and-belo.patch \
     file://0026-mmc-msm_sdhci-use-the-feedback-clock-at-100-MHz-and-.patch \
+    file://0027-pinctrl-qcom-eliza-add-the-QUP-1-SE-4-I2C-function.patch \
+    file://0028-dts-upstream-eliza-evk-enable-I2C-4-and-its-GPIO-exp.patch \
     file://disable-eficapsule-tool.cfg \
     file://efi-rt-volatile-store.cfg \
     ${@bb.utils.contains('MACHINE_FEATURES', 'optee', 'file://tfa-optee.cfg', '', d)} \

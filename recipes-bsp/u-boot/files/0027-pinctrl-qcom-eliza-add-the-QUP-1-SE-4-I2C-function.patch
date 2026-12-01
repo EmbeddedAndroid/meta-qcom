@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tyler Baker <tyler.baker@oss.qualcomm.com>
+Date: Tue, 1 Dec 2026 01:44:03 +0000
+Subject: [PATCH] pinctrl: qcom: eliza: add the QUP 1 SE 4 I2C function
+
+The Eliza EVK has I2C 4 (QUP 1 SE 4) on GPIO 36 and 37, function
+qup1_se4_01 (mux 1 on both pins in the Linux pinctrl-eliza driver).
+The U-Boot driver only knows the debug UART and SDCC1 functions, so the
+I2C 4 pinctrl state cannot be applied.
+
+Add the function.
+
+Signed-off-by: Tyler Baker <tyler.baker@oss.qualcomm.com>
+Upstream-Status: Pending
+---
+ drivers/pinctrl/qcom/pinctrl-eliza.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/pinctrl/qcom/pinctrl-eliza.c b/drivers/pinctrl/qcom/pinctrl-eliza.c
+index 202d9c57..1f6329e7 100644
+--- a/drivers/pinctrl/qcom/pinctrl-eliza.c
++++ b/drivers/pinctrl/qcom/pinctrl-eliza.c
+@@ -15,6 +15,7 @@
+ static char pin_name[MAX_PIN_NAME_LEN] __section(".data");
+ 
+ static const struct pinctrl_function msm_pinctrl_functions[] = {
++	{"qup1_se4_01", 1},
+ 	{"qup2_se5", 1},
+ 	{"sdc1", 1},
+ 	{"gpio", 0},

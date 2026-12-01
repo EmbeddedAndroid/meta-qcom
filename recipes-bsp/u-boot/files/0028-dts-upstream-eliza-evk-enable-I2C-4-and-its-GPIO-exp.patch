@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tyler Baker <tyler.baker@oss.qualcomm.com>
+Date: Tue, 1 Dec 2026 01:44:03 +0000
+Subject: [PATCH] dts: upstream: eliza-evk: enable I2C 4 and its GPIO
+ expander
+
+The Eliza device trees imported from v7.3 enable no I2C controller on
+the EVK, so "i2c bus" lists nothing in U-Boot. Linux v7.4-rc1 enables
+I2C 4 with the TCA9538 GPIO expander at 0x3c in eliza-evk.dtsi.
+
+Take the I2C 4 node from that commit until dts/upstream is synced to
+v7.4.
+
+Upstream-Status: Backport [Linux 943927734765 ("arm64: dts: qcom: eliza-evk: Add PCIe1 with TC9563 PCIe switch"), I2C 4 node only]
+Signed-off-by: Tyler Baker <tyler.baker@oss.qualcomm.com>
+---
+ dts/upstream/src/arm64/qcom/eliza-evk.dtsi | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/dts/upstream/src/arm64/qcom/eliza-evk.dtsi b/dts/upstream/src/arm64/qcom/eliza-evk.dtsi
+index 2fc94565..9e2c8c70 100644
+--- a/dts/upstream/src/arm64/qcom/eliza-evk.dtsi
++++ b/dts/upstream/src/arm64/qcom/eliza-evk.dtsi
+@@ -51,6 +51,22 @@
+ 	};
+ };
+ 
++&i2c4 {
++	pinctrl-0 = <&qup_i2c4_data_clk>;
++	pinctrl-names = "default";
++
++	clock-frequency = <400000>;
++
++	status = "okay";
++
++	gpio_expander1: gpio@3c {
++		compatible = "ti,tca9538";
++		#gpio-cells = <2>;
++		gpio-controller;
++		reg = <0x3c>;
++	};
++};
++
+ &pm7550ba_eusb2_repeater {
+ 	vdd18-supply = <&vreg_l7b>;
+ 	vdd3-supply = <&vreg_l17b>;
